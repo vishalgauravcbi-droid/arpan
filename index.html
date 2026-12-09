@@ -156,7 +156,8 @@ var QUESTIONS=[
  ['Does the place receive large donations regularly (hundi, offerings, festivals, melas)?','क्या वहाँ हुंडी, चढ़ावा, त्योहार या मेले से नियमित रूप से बड़ा दान आता है?'],
  ['Does the trust have FDs or surplus funds that can be kept with a bank?','क्या ट्रस्ट के पास FD या अतिरिक्त धनराशि है जो बैंक में रखी जा सकती है?'],
  ['Is the trust willing to change its present bank or consider another bank?','क्या ट्रस्ट अपना मौजूदा बैंक बदलने या दूसरा बैंक देखने को तैयार है?'],
- ['Has the trust agreed to open an account / keep funds with Central Bank of India, or agreed to give documents?','क्या ट्रस्ट ने सेंट्रल बैंक में खाता खोलने या राशि रखने की हामी भरी, या दस्तावेज़ देने की बात हुई?']
+ ['Has the trust agreed to open an account / keep funds with Central Bank of India, or agreed to give documents?','क्या ट्रस्ट ने सेंट्रल बैंक में खाता खोलने या राशि रखने की हामी भरी, या दस्तावेज़ देने की बात हुई?'],
+ ['Conversion of Lead: has the lead been converted?','लीड कन्वर्ज़न: क्या लीड कन्वर्ट हो गई?']
 ];
 var T={}, $=function(id){return document.getElementById(id);};
 function wrapOf(sel){return sel.parentNode;}
@@ -176,8 +177,8 @@ function progress(){
   ['zone','cac','mo','place'].forEach(function(k){if($(k).value)have++;});
   if($('mo').value===OTHER_MO){need++;if($('moOther').value.trim())have++;}
   if($('place').value===OTHER_PLACE){need++;if($('placeOther').value.trim())have++;}
-  var qa=0,qn=9;
-  for(var i=1;i<=9;i++){ if(i===4&&val('q3')==='No'){qn--;continue;} if(val('q'+i))qa++; }
+  var qa=0,qn=QUESTIONS.length;
+  for(var i=1;i<=QUESTIONS.length;i++){ if(i===4&&val('q3')==='No'){qn--;continue;} if(val('q'+i))qa++; }
   var pct=Math.round(100*(have+qa)/(need+qn));
   $('progB').style.width=pct+'%';$('progN').textContent=pct+'%';
   $('progT').textContent= have<need ? 'Step 1 of 3: Visit details' : (qa<qn ? 'Step 2 of 3: Questions ('+qa+' of '+qn+')' : 'Step 3 of 3: Outcome & Submit');
@@ -239,7 +240,7 @@ $('frm').addEventListener('submit',function(e){
   ['zone','cac','mo','place'].forEach(function(k){if(!f[k]){$(k).classList.add('bad');bad.push($(k));}});
   if(f.mo===OTHER_MO&&!f.moOther){$('moOther').classList.add('bad');bad.push($('moOther'));}
   if(f.place===OTHER_PLACE&&!f.placeOther){$('placeOther').classList.add('bad');bad.push($('placeOther'));}
-  for(var i=1;i<=9;i++){
+  for(var i=1;i<=QUESTIONS.length;i++){
     f['q'+i]=val('q'+i);
     if(i===4&&f.q3==='No'){f.q4='NA';continue;}
     if(!f['q'+i]){$('qq'+i).classList.add('bad-q');bad.push($('qq'+i));}
