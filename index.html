@@ -64,6 +64,7 @@ textarea{min-height:104px;resize:vertical}
 .yn.tt{margin-left:0}
 .yn.tt label.on{border-color:var(--navy);background:#EAF0F8;color:var(--navy)}
 .yn.tt.bad-t label{border-color:#E9A39C}
+.hint{font-size:12.5px;color:var(--mute);margin-top:5px}
 .conv{margin:10px 0 0 32px;padding:12px;border:1.5px dashed #9DB3D3;border-radius:12px;background:#F5F8FD}
 .conv label.f{margin:0 0 6px;font-size:14px}
 .conv label.f+input{margin-bottom:12px}
@@ -109,7 +110,11 @@ footer b{color:var(--navy)}
   <form id="frm" class="hidden" autocomplete="off" novalidate>
     <div class="card" id="c1">
       <div class="ch"><b>1</b><div>Visit details<small>विज़िट विवरण</small></div></div>
-      <label class="f first" for="zone">Zone / ज़ोन <span class="req">*</span></label>
+      <label class="f first" for="vdate">Date of Visit / विज़िट की तारीख <span class="req">*</span></label>
+      <input type="date" id="vdate">
+      <div class="hint">Change it if the visit was on an earlier day. / अगर विज़िट पहले की है तो तारीख बदलें।</div>
+
+      <label class="f" for="zone">Zone / ज़ोन <span class="req">*</span></label>
       <div class="sel"><select id="zone"><option value="">Select Zone</option></select></div>
 
       <label class="f" for="cac">CAC <span class="req">*</span></label>
@@ -176,6 +181,8 @@ function reset(sel,first){sel.innerHTML='<option value="">'+first+'</option>';se
 function sortA(a){return a.slice().sort(function(x,y){return x.localeCompare(y);});}
 function val(name){var r=document.querySelector('input[name="'+name+'"]:checked');return r?r.value:'';}
 
+function todayISO(){var td=new Date(),z=function(x){return (x<10?'0':'')+x;};return td.getFullYear()+'-'+z(td.getMonth()+1)+'-'+z(td.getDate());}
+function setVdate(){$('vdate').max=todayISO();$('vdate').min='2025-01-01';$('vdate').value=todayISO();}
 function progress(){
   var need=4,have=0;
   ['zone','cac','mo','place'].forEach(function(k){if($(k).value)have++;});
@@ -244,7 +251,7 @@ $('place').addEventListener('change',function(){$('placeOther').classList.toggle
 
 $('frm').addEventListener('submit',function(e){
   e.preventDefault();
-  var f={zone:$('zone').value,cac:$('cac').value,mo:$('mo').value,moOther:$('moOther').value.trim(),
+  var f={vdate:$('vdate').value,zone:$('zone').value,cac:$('cac').value,mo:$('mo').value,moOther:$('moOther').value.trim(),
          place:$('place').value,placeOther:$('placeOther').value.trim(),outcome:$('outcome').value.trim()};
   var bad=[];
   ['zone','cac','mo','place'].forEach(function(k){if(!f[k]){$(k).classList.add('bad');bad.push($(k));}});
@@ -255,6 +262,9 @@ $('frm').addEventListener('submit',function(e){
     if(i===4&&f.q3==='No'){f.q4='NA';continue;}
     if(!f['q'+i]){$('qq'+i).classList.add('bad-q');bad.push($('qq'+i));}
   }
+  var vd=f.vdate,vok=/^\d{4}-\d{2}-\d{2}$/.test(vd);
+  if(vok){var vp=vd.split('-'),vdd=new Date(+vp[0],+vp[1]-1,+vp[2]);vok=vdd.getFullYear()===+vp[0]&&vdd.getMonth()===+vp[1]-1&&vdd.getDate()===+vp[2]&&vd<=todayISO()&&+vp[0]>=2025;}
+  if(!vok){$('vdate').classList.add('bad');bad.unshift($('vdate'));}
   f.acno='';f.acdate='';
   if(f.q10==='Yes'){
     var an=$('acno').value.replace(/\s+/g,''),ad=$('acdate').value,td=new Date(),z=function(x){return (x<10?'0':'')+x;},today=td.getFullYear()+'-'+z(td.getMonth()+1)+'-'+z(td.getDate());
@@ -284,14 +294,15 @@ $('again').addEventListener('click',function(){
   // keep Zone, CAC and name; clear place, answers and outcome
   var rs=document.querySelectorAll('#qs input[type=radio]');for(var k=0;k<rs.length;k++){rs[k].checked=false;rs[k].parentNode.className='';}
   $('qq4').classList.remove('na');
-  $('convBox').classList.add('hidden');$('acno').value='';$('acdate').value='';
+  $('convBox').classList.add('hidden');$('acno').value='';$('acdate').value='';setVdate();$('vdate').classList.remove('bad');
   $('place').value='';$('placeOther').value='';$('placeOther').classList.add('hidden');$('outcome').value='';
   $('btn').disabled=false;$('btn').textContent='Submit Visit Report / सबमिट करें';
   $('done').classList.add('hidden');$('frm').classList.remove('hidden');$('prog').classList.remove('hidden');progress();window.scrollTo(0,0);
 });
 
 buildQs();
-['acno','acdate'].forEach(function(id){['input','change'].forEach(function(ev){$(id).addEventListener(ev,function(){this.classList.remove('bad');});});});
+setVdate();
+['acno','acdate','vdate'].forEach(function(id){['input','change'].forEach(function(ev){$(id).addEventListener(ev,function(){this.classList.remove('bad');});});});
 T=MAPPING;
 opts($('zone'),'Select Zone',sortA(Object.keys(T)));
 $('loading').classList.add('hidden');$('frm').classList.remove('hidden');progress();
